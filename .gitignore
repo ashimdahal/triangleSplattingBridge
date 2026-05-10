@@ -36,7 +36,30 @@ triangulation/*
 wandb/*
 *.pt
 *.pth
+*.ckpt
+*.safetensors
+*.npz
+*.parquet
+*.ply
+*.mp4
+*.mov
+*.avi
 *.ipynb
+*.bak.*
+
+# local experiment outputs / machine-specific artifacts
+experiments/
+outputs/
+robot_triangle_splat/
+triangle_splatsim/
+
+# local credentials / secrets
+*.key
+*.pem
+.env
+.env.*
+credentials.*
+secrets.*
 
 
 # PyInstaller
