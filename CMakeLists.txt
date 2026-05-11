@@ -9,7 +9,7 @@ endif()
 
 if(DEFINED ENV{CONDA_PREFIX})
     set(CMAKE_CUDA_COMPILER "$ENV{CONDA_PREFIX}/bin/nvcc")
-    set(CUDA_TOOLKIT_ROOT_DIR "$ENV{CONDA_PREFIX}/targets/x86_64-linux")
+    set(CUDA_TOOLKIT_ROOT_DIR "$ENV{CONDA_PREFIX}")
 endif()
 
 cmake_policy(SET CMP0060 NEW)
