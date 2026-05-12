@@ -90,9 +90,10 @@ def resize_to_multiple(tensor, multiple=28):
     return torch.nn.functional.interpolate(tensor, size=(new_H, new_W), mode='bilinear', align_corners=False)
 
 def readColmapCameras(cam_extrinsics, cam_intrinsics, images_folder):
-    # Model to extract normal map
-    model = torch.hub.load('yvanyin/metric3d', 'metric3d_vit_large', pretrain=True)
-    model.eval().cuda()
+    # Load Metric3D lazily only when a normal map is missing. Many SplatSim
+    # object folders already contain local normals, and loading the ViT model
+    # up front can OOM on 8 GB GPUs even when it is not needed.
+    model = None
 
     cam_infos = []
     for idx, key in enumerate(cam_extrinsics):
@@ -164,6 +165,9 @@ def readColmapCameras(cam_extrinsics, cam_intrinsics, images_folder):
                 exit()"""
 
         else:
+            if model is None:
+                model = torch.hub.load('yvanyin/metric3d', 'metric3d_vit_large', pretrain=True)
+                model.eval().cuda()
             image_extract = image.convert("RGB")
             original_size = image_extract.size[::-1]  # (H, W) for torch interpolation
 
@@ -194,7 +198,8 @@ def readColmapCameras(cam_extrinsics, cam_intrinsics, images_folder):
         cam_info = CameraInfo(uid=uid, R=R, T=T, FovY=FovY, FovX=FovX, image=image,
                               image_path=image_path, image_name=image_name, width=width, height=height, normal_map=normal, depth_map=None)
         cam_infos.append(cam_info)
-    del model
+    if model is not None:
+        del model
     torch.cuda.empty_cache()
     torch.cuda.ipc_collect()
     sys.stdout.write('\n')
