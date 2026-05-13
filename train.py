@@ -39,6 +39,8 @@ except ImportError:
 import lpips
 import torch.nn.functional as F
 
+lpips_fn = None
+
 
 def training(
         dataset,   
@@ -316,7 +318,10 @@ def training_report(tb_writer, iteration, pixel_loss, loss, loss_fn, elapsed, te
         tb_writer.add_scalar('iter_time', elapsed, iteration)
 
     # Report test and samples of training set
-    if iteration % 1000 == 0:
+    if iteration in testing_iterations:
+        global lpips_fn
+        if lpips_fn is None:
+            lpips_fn = lpips.LPIPS(net='vgg').to(device="cuda")
         torch.cuda.empty_cache()
         validation_configs = ({'name': 'test', 'cameras' : scene.getTestCameras()}, 
                               {'name': 'train', 'cameras' : [scene.getTrainCameras()[idx % len(scene.getTrainCameras())] for idx in range(5, 30, 5)]})
@@ -384,8 +389,6 @@ if __name__ == "__main__":
     args.save_iterations.append(args.iterations)
 
     print("Optimizing " + args.model_path)
-
-    lpips_fn = lpips.LPIPS(net='vgg').to(device="cuda")
 
     # Initialize system state (RNG)
     safe_state(args.quiet)
